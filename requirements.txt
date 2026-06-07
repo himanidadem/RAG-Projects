@@ -1,0 +1,15 @@
+langchain
+langchain-core
+langchain-classic
+langchain-community
+
+langchain-huggingface
+langchain_openai
+langchain-ollama
+langchain-text-splitters
+langchain-groq
+langchain-google-genai
+bs4
+streamlit
+pypdf
+faiss-cpu
