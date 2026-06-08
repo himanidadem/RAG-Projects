@@ -4,6 +4,7 @@ langchain-classic
 langchain-community
 
 langchain-huggingface
+sentence-transformers
 langchain_openai
 langchain-ollama
 langchain-text-splitters
