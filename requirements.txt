@@ -14,3 +14,9 @@ bs4
 streamlit
 pypdf
 faiss-cpu
+ipykernel
+arxiv
+wikipedia
+ddgs
+langchain_experimental
+xmltodict

@@ -1,62 +1,68 @@
-import streamlit as st
-from langchain.agents import create_agent
+from langchain_core.rate_limiters import InMemoryRateLimiter
 from langchain_groq import ChatGroq
-from langchain_community.utilities import ArxivAPIWrapper, WikipediaAPIWrapper
-from langchain_community.tools import ArxivQueryRun, WikipediaQueryRun, DuckDuckGoSearchRun
-from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+from langchain.agents import create_agent
+from langchain_community.utilities import WikipediaAPIWrapper
+from langchain_community.tools import WikipediaQueryRun,DuckDuckGoSearchRun,DuckDuckGoSearchResults,PubmedQueryRun
+from langchain_experimental.tools import PythonREPLTool
+import streamlit as st
+from langgraph.checkpoint.memory import InMemorySaver
+from langchain.agents.middleware import SummarizationMiddleware
+import os
 
-load_dotenv()
+api_wrapper=WikipediaAPIWrapper(top_k_results=1,doc_content_chars_max=250)
+wiki=WikipediaQueryRun(api_wrapper=api_wrapper)
 
-# --- Tools the agent can choose from ---
-arxiv = ArxivQueryRun(api_wrapper=ArxivAPIWrapper(top_k_results=1, doc_content_chars_max=200))
-wiki = WikipediaQueryRun(api_wrapper=WikipediaAPIWrapper(top_k_results=1, doc_content_chars_max=200))
-search = DuckDuckGoSearchRun(name="Search")
 
-st.title("🔎 LangChain - Chat with search")
+#Format sidebar
+st.sidebar.header("Settings")
+api_key=st.sidebar.text_input("Enter your OpenAI API Key:",type="password")
+os.environ["OPENAI_API_KEY"] = api_key
 
-st.sidebar.title("Settings")
-api_key = st.sidebar.text_input("Enter your Groq API Key:", type="password")
+#Format chat interface
+st.title("Langchain - Chat with Search Tools")
+st.write("Tools-used - Wikipedia, DuckDuckGo, Pubmed, PythonREPLTool")
 
-# --- Chat history (survives Streamlit reruns) ---
+username=st.text_input(label="Username",placeholder="default_user")
+
 if "messages" not in st.session_state:
-    st.session_state["messages"] = [
-        {"role": "assistant", "content": "Hi, I'm a chatbot who can search the web. How can I help you?"}
-    ]
+    st.session_state.messages=[{"role":"assistant","content":"Hi! I am a chatbot who can help you with your queries."}]
 
 for msg in st.session_state.messages:
     st.chat_message(msg["role"]).write(msg["content"])
 
-# --- Handle a new user message ---
-if prompt := st.chat_input(placeholder="What is machine learning?"):
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    st.chat_message("user").write(prompt)
-
+prompt=st.chat_input(placeholder="Type your message here...")
+if prompt:
     if not api_key:
-        st.info("Please add your Groq API key in the sidebar to continue.")
+        st.warning("Please add your Groq API Key in the sidebar to continue.")
         st.stop()
+    else:
+        st.session_state.messages.append({"role":"user","content":prompt})
+        st.chat_message("user").write(prompt)
 
-    llm = ChatGroq(model="meta-llama/llama-4-scout-17b-16e-instruct", api_key=api_key)
-    tools = [search, wiki]
+        llm=ChatOpenAI(model="gpt-4o-mini",api_key=api_key)
+        tools=[PubmedQueryRun(),DuckDuckGoSearchRun(),DuckDuckGoSearchResults(),PythonREPLTool()]
 
-    agent = create_agent(model=llm, tools=tools)
+        agent=create_agent(
+            model=llm,tools=tools,checkpointer=InMemorySaver(),
+            middleware=[SummarizationMiddleware(
+                model="gpt-4o-mini",
+                trigger=("messages",10),
+                keep=("messages",3),
+                system_prompt="You are a helpful AI Assistant"
 
-    with st.chat_message("assistant"):
-        steps_box = st.container()
-        answer = ""
+            )]
+            )
+        with st.chat_message("assistant"):
+            config={"configurable":{"thread_id":username}}
+            answer=agent.invoke({"messages":st.session_state.messages},config=config)["messages"][-1].content
+            st.write(answer)
+            st.session_state.messages.append({"role":"assistant","content":answer})
 
-        # Stream the agent's steps so you can SEE what it's doing live
-        # (the modern replacement for StreamlitCallbackHandler's "thoughts")
-        for chunk in agent.stream({"messages": st.session_state.messages}, stream_mode="updates"):
-            print(chunk)
-            for node_update in chunk.values():
-                for m in node_update.get("messages", []):
-                    if getattr(m, "tool_calls", None):
-                        for tc in m.tool_calls:
-                            steps_box.write(f"🔧 Calling **{tc['name']}** → `{tc['args']}`")
-                    elif m.type == "tool":
-                        steps_box.write(f"📄 Got a result from **{m.name}**")
-                    elif m.type == "ai" and m.content:
-                        answer = m.content
 
-        st.write(answer)
-        st.session_state.messages.append({"role": "assistant", "content": answer})
+        
+        
+
+        
+
+
