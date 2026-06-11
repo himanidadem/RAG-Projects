@@ -20,3 +20,7 @@ wikipedia
 ddgs
 langchain_experimental
 xmltodict
+mysql-connector-python
+SQLAlchemy
+validators
+youtube_transcript_api
