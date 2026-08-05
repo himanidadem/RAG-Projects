@@ -25,3 +25,13 @@ SQLAlchemy
 validators
 youtube_transcript_api
 unstructured
+huggingface_hub
+gradio
+awscli
+boto3
+fastapi[standard]
+langchain_aws
+pinecone-client 
+pinecone-text 
+pinecone-notebooks
+pinecone

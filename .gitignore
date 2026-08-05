@@ -7,6 +7,29 @@ wheels/
 *.egg-info
 
 # Virtual environments
-.env
 .venv
+
+# Secrets
+.env
+
+# OS
+.DS_Store
+
+# Vendored AWS Lambda dependency layer (65M, rebuild with pip install -t python/)
+# and the 30M zip built from it for upload
+Bedrock-Lambda-S3-BlogGenerator/python/
+Bedrock-Lambda-S3-BlogGenerator/python.zip
+
+# Generated vector indexes — rebuilt from the source PDFs by each app
+faiss_index/
+
+# Generated output
+image.png
+
+# PDFs are ignored by default, but the corpora the RAG apps load are committed
+# so a fresh clone can actually run them.
 *.pdf
+!BedRock-Document Q&A RAG/research_papers/*.pdf
+!RAG Document Q&A/research_papers/*.pdf
+!Nvidia NIM/us_census/*.pdf
+!Youtube and Website Summarization/*.pdf
