@@ -23,6 +23,9 @@ Bedrock-Lambda-S3-BlogGenerator/python.zip
 # Generated vector indexes — rebuilt from the source PDFs by each app
 faiss_index/
 
+# Fitted BM25 encoder — regenerated from the corpus by the notebook
+HybridSearchRag/bm25_encoder.json
+
 # Generated output
 image.png
 
@@ -33,3 +36,4 @@ image.png
 !RAG Document Q&A/research_papers/*.pdf
 !Nvidia NIM/us_census/*.pdf
 !Youtube and Website Summarization/*.pdf
+!HybridSearchRag/research_papers/*.pdf
