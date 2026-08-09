@@ -27,7 +27,7 @@ prompt_template=ChatPromptTemplate.from_template(
     """
     )
 
-llm=ChatGroq(groq_api_key=os.getenv("GROQ_API_KEY"),model_name="meta-llama/llama-4-scout-17b-16e-instruct")
+llm=ChatGroq(groq_api_key=os.getenv("GROQ_API_KEY"),model_name="llama-3.3-70b-versatile")
 
 def create_vector_embeddings():
     if "vectordb" not in st.session_state:

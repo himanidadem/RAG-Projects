@@ -53,7 +53,7 @@ if groq_api_key:
             MessagesPlaceholder(variable_name="chat_history"),
             ('human','{input}')
         ])
-        llm=ChatGroq(model="meta-llama/llama-4-scout-17b-16e-instruct",api_key=groq_api_key)
+        llm=ChatGroq(model="llama-3.3-70b-versatile",api_key=groq_api_key)
 
         contextualize_q_prompt=ChatPromptTemplate.from_messages([
             ('system',"""

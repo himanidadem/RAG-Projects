@@ -57,7 +57,7 @@ else:
     db=create_database_connection(selected_db,db_name,db_user,db_password,db_host)
     
 #create toolkit
-llm=ChatGroq(model="meta-llama/llama-4-scout-17b-16e-instruct",api_key=groq_api_key)
+llm=ChatGroq(model="llama-3.3-70b-versatile",api_key=groq_api_key)
 
 tool_kit=SQLDatabaseToolkit(db=db,llm=llm)
 #get the list of available tools

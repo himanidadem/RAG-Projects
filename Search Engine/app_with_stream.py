@@ -35,7 +35,7 @@ if prompt := st.chat_input(placeholder="What is machine learning?"):
         st.info("Please add your Groq API key in the sidebar to continue.")
         st.stop()
 
-    llm = ChatGroq(model="meta-llama/llama-4-scout-17b-16e-instruct", api_key=api_key)
+    llm = ChatGroq(model="llama-3.3-70b-versatile", api_key=api_key)
     tools = [search, arxiv, wiki]
 
     agent = create_agent(model=llm, tools=tools)

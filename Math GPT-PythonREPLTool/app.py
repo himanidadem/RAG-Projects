@@ -32,7 +32,7 @@ def build_agent():
     return create_agent(
         tools=[wiki_tool,python_tool],
         checkpointer=InMemorySaver(),
-        model=("groq:meta-llama/llama-4-scout-17b-16e-instruct"),
+        model=("groq:llama-3.3-70b-versatile"),
         system_prompt="""
         You are a math problem solver. Use the tools to answer the question.
         """

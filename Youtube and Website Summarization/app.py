@@ -33,7 +33,7 @@ if summarize_button:
     elif not validators.url(generic_url):
         st.error("Please enter a valid URL")
     else:
-        llm=ChatGroq(model="meta-llama/llama-4-scout-17b-16e-instruct",api_key=groq_api_key)
+        llm=ChatGroq(model="llama-3.3-70b-versatile",api_key=groq_api_key)
         prompt=ChatPromptTemplate.from_messages([
             ('system','You are an expert AI Assistant'),
             ('human','Summarize this content <context> {context} </context> with your best ability')
